@@ -1,0 +1,57 @@
+/*
+ * AeroAlpes AS-IS: monolithic application with embedded subdomains and direct external integrations.
+ * Reflects the current modular monolith (vuelos, cliente, hoteles, vehiculos, pagos, precios_dinamicos).
+ */
+ContextMap AeroAlpesAsIsContextMap {
+    type = SYSTEM_LANDSCAPE
+    state = AS_IS
+
+    contains AeroAlpesMonolith, GDS, Airlines, PayU, InsuranceProviders
+
+    /* GDS and airline models leak into the monolith without a dedicated integration boundary. */
+    GDS [U,OHS,PL] -> [D,CF] AeroAlpesMonolith {
+        implementationTechnology = "GDS APIs"
+    }
+
+    Airlines [U,OHS,PL] -> [D,CF] AeroAlpesMonolith {
+        implementationTechnology = "Airline APIs"
+    }
+
+    /* Payment gateway integration handled inside the pagos module. */
+    PayU [U,OHS,PL] -> [D,ACL] AeroAlpesMonolith {
+        implementationTechnology = "PayU REST API"
+    }
+
+    /* Travel insurance sourced directly from external providers. */
+    InsuranceProviders [U,OHS,PL] -> [D,CF] AeroAlpesMonolith {
+        implementationTechnology = "Insurance provider APIs"
+    }
+}
+
+BoundedContext AeroAlpesMonolith {
+    type = APPLICATION
+    domainVisionStatement = "Monolithic AeroAlpes travel platform combining flight, hotel, vehicle, payment, and pricing capabilities in a single deployable unit."
+    implementationTechnology = "Python, Flask"
+    responsibilities = "Flights", "Clients", "Hotels", "Vehicles", "Payments", "DynamicPricing"
+    knowledgeLevel = CONCRETE
+}
+
+BoundedContext GDS {
+    type = SYSTEM
+    domainVisionStatement = "Global Distribution Systems providing flight inventory and booking capabilities."
+}
+
+BoundedContext Airlines {
+    type = SYSTEM
+    domainVisionStatement = "Airline direct-connect inventory and booking systems."
+}
+
+BoundedContext PayU {
+    type = SYSTEM
+    domainVisionStatement = "External payment gateway for card and local payment methods."
+}
+
+BoundedContext InsuranceProviders {
+    type = SYSTEM
+    domainVisionStatement = "Third-party travel insurance providers."
+}

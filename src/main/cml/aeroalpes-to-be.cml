@@ -1,0 +1,222 @@
+/*
+ * AeroAlpes TO-BE: strategic decomposition with competitive advantage in itinerary search and dynamic pricing.
+ */
+ContextMap AeroAlpesContextMap {
+    type = SYSTEM_LANDSCAPE
+    state = TO_BE
+
+    contains ItinerarySearch, DynamicPricing, Booking, ProviderIntegration,
+             Payments, PostSales, Hotels, VehicleRental, Insurance, Identity,
+             GDS, Airlines, PayU, InsuranceProviders
+
+    /* External provider inventory protected by ACL in ProviderIntegration. */
+    GDS [U,OHS,PL] -> [D,ACL] ProviderIntegration {
+        implementationTechnology = "GDS APIs"
+    }
+
+    Airlines [U,OHS,PL] -> [D,ACL] ProviderIntegration {
+        implementationTechnology = "Airline APIs"
+    }
+
+    /* Consolidated provider data feeds core itinerary search. */
+    ItinerarySearch [D,C]<-[U,S] ProviderIntegration {
+        implementationTechnology = "REST"
+    }
+
+    /* Priced itineraries depend on search results. */
+    DynamicPricing [D,C]<-[U,S] ItinerarySearch {
+        implementationTechnology = "REST"
+    }
+
+    /* Booking consumes priced offers and selected itineraries. */
+    Booking [D,C]<-[U,S] DynamicPricing {
+        implementationTechnology = "REST"
+    }
+
+    Booking [D,C]<-[U,S] ItinerarySearch {
+        implementationTechnology = "REST"
+    }
+
+    /* Ancillary travel products bundled into the booking flow. */
+    Booking [D,C]<-[U,S] Hotels {
+        implementationTechnology = "REST"
+    }
+
+    Booking [D,C]<-[U,S] VehicleRental {
+        implementationTechnology = "REST"
+    }
+
+    Booking [D,C]<-[U,S] Insurance {
+        implementationTechnology = "REST"
+    }
+
+    /* Payment capability consumed during order creation. */
+    Booking [D,C]<-[U,S] Payments {
+        implementationTechnology = "REST"
+    }
+
+    /* PayU gateway isolated behind the Payments context. */
+    PayU [U,OHS,PL] -> [D,ACL] Payments {
+        implementationTechnology = "PayU REST API"
+    }
+
+    /* Insurance provider APIs protected by ACL. */
+    InsuranceProviders [U,OHS,PL] -> [D,ACL] Insurance {
+        implementationTechnology = "Insurance provider APIs"
+    }
+
+    /* Post-sales operations triggered after a confirmed booking. */
+    PostSales [D,C]<-[U,S] Booking {
+        implementationTechnology = "REST"
+    }
+
+    /* Generic identity service exposed as OHS/PL. */
+    Identity [U,OHS,PL] -> [D,CF] Booking {
+        implementationTechnology = "OAuth2 / JWT"
+    }
+
+    Identity [U,OHS,PL] -> [D,CF] ItinerarySearch {
+        implementationTechnology = "OAuth2 / JWT"
+    }
+
+    Identity [U,OHS,PL] -> [D,CF] PostSales {
+        implementationTechnology = "OAuth2 / JWT"
+    }
+}
+
+/* Bounded Context definitions */
+BoundedContext ItinerarySearch implements FlightItinerarySearch {
+    type = APPLICATION
+    domainVisionStatement = "Search, consolidate, and intelligently combine multi-provider flight itineraries."
+    implementationTechnology = "Python"
+}
+
+BoundedContext DynamicPricing implements DynamicPricingSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "Markup and markdown rules plus margin optimization for travel products."
+    implementationTechnology = "Python"
+}
+
+BoundedContext Booking implements FlightBooking {
+    type = APPLICATION
+    domainVisionStatement = "Flight reservations, passengers, baggage, and order creation."
+    implementationTechnology = "Python"
+}
+
+BoundedContext ProviderIntegration implements ProviderIntegrationSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "Integration with GDS and airline inventory and booking APIs."
+    implementationTechnology = "Python"
+}
+
+BoundedContext Payments implements PaymentProcessing {
+    type = APPLICATION
+    domainVisionStatement = "Payment orchestration and settlement for travel orders."
+    implementationTechnology = "Python"
+}
+
+BoundedContext PostSales implements PostSalesSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "Post-booking changes, cancellations, refunds, and customer support operations."
+    implementationTechnology = "Python"
+}
+
+BoundedContext Hotels implements HotelReservation {
+    type = APPLICATION
+    domainVisionStatement = "Hotel search and booking as an ancillary travel product."
+    implementationTechnology = "Python"
+}
+
+BoundedContext VehicleRental implements VehicleRentalSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "Vehicle rental search and booking as an ancillary travel product."
+    implementationTechnology = "Python"
+}
+
+BoundedContext Insurance implements TravelInsurance {
+    type = APPLICATION
+    domainVisionStatement = "Travel insurance products associated with bookings."
+    implementationTechnology = "Python"
+}
+
+BoundedContext Identity implements IdentityAccess {
+    type = APPLICATION
+    domainVisionStatement = "Authentication and authorization for customers and staff."
+    implementationTechnology = "Python"
+}
+
+/* External systems (shared with AS-IS landscape) */
+BoundedContext GDS {
+    type = SYSTEM
+    domainVisionStatement = "Global Distribution Systems providing flight inventory and booking capabilities."
+}
+
+BoundedContext Airlines {
+    type = SYSTEM
+    domainVisionStatement = "Airline direct-connect inventory and booking systems."
+}
+
+BoundedContext PayU {
+    type = SYSTEM
+    domainVisionStatement = "External payment gateway for card and local payment methods."
+}
+
+BoundedContext InsuranceProviders {
+    type = SYSTEM
+    domainVisionStatement = "Third-party travel insurance providers."
+}
+
+/* Domain and subdomain classification */
+Domain AeroAlpesDomain {
+    domainVisionStatement = "Online travel agency for flight, hotel, and vehicle rental with intelligent itinerary consolidation and dynamic pricing."
+
+    Subdomain FlightItinerarySearch {
+        type = CORE_DOMAIN
+        domainVisionStatement = "Search, consolidate, and intelligently combine multi-provider flight itineraries."
+    }
+
+    Subdomain DynamicPricingSubdomain {
+        type = CORE_DOMAIN
+        domainVisionStatement = "Markup and markdown rules plus margin optimization for travel products."
+    }
+
+    Subdomain FlightBooking {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Flight reservations, passengers, baggage, and order creation."
+    }
+
+    Subdomain ProviderIntegrationSubdomain {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Integration with GDS and airline inventory and booking APIs."
+    }
+
+    Subdomain PostSalesSubdomain {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Post-booking changes, cancellations, refunds, and customer support."
+    }
+
+    Subdomain HotelReservation {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Hotel search and booking as an ancillary travel product."
+    }
+
+    Subdomain VehicleRentalSubdomain {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Vehicle rental search and booking as an ancillary travel product."
+    }
+
+    Subdomain TravelInsurance {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Travel insurance products associated with bookings."
+    }
+
+    Subdomain PaymentProcessing {
+        type = GENERIC_SUBDOMAIN
+        domainVisionStatement = "Payment processing through external payment gateways."
+    }
+
+    Subdomain IdentityAccess {
+        type = GENERIC_SUBDOMAIN
+        domainVisionStatement = "Authentication and authorization for customers and staff."
+    }
+}

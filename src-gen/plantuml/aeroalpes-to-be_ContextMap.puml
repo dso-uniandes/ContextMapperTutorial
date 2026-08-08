@@ -1,0 +1,147 @@
+@startuml
+
+skinparam componentStyle uml2
+
+component [ItinerarySearch]
+note right of [ItinerarySearch]
+Search, consolidate, and intelligently 
+combine multi-provider flight 
+itineraries. 
+end note
+component [DynamicPricing]
+note right of [DynamicPricing]
+Markup and markdown rules plus 
+margin optimization for travel 
+products. 
+end note
+component [Booking]
+note right of [Booking]
+Flight reservations, passengers, 
+baggage, and order creation. 
+end note
+component [ProviderIntegration]
+note right of [ProviderIntegration]
+Integration with GDS and airline 
+inventory and booking APIs. 
+end note
+component [Payments]
+note right of [Payments]
+Payment orchestration and settlement 
+for travel orders. 
+end note
+component [PostSales]
+note right of [PostSales]
+Post-booking changes, cancellations, 
+refunds, and customer support 
+operations. 
+end note
+component [Hotels]
+note right of [Hotels]
+Hotel search and booking as an 
+ancillary travel product. 
+end note
+component [VehicleRental]
+note right of [VehicleRental]
+Vehicle rental search and booking 
+as an ancillary travel product. 
+
+end note
+component [Insurance]
+note right of [Insurance]
+Travel insurance products associated 
+with bookings. 
+end note
+component [Identity]
+note right of [Identity]
+Authentication and authorization 
+for customers and staff. 
+end note
+component [GDS]
+note right of [GDS]
+Global Distribution Systems providing 
+flight inventory and booking capabilities. 
+
+end note
+component [Airlines]
+note right of [Airlines]
+Airline direct-connect inventory 
+and booking systems. 
+end note
+component [PayU]
+note right of [PayU]
+External payment gateway for card 
+and local payment methods. 
+end note
+component [InsuranceProviders]
+note right of [InsuranceProviders]
+Third-party travel insurance providers. 
+
+end note
+
+interface "GDS APIs" as ProviderIntegration_to_GDS
+[GDS] --> ProviderIntegration_to_GDS : OPEN_HOST_SERVICE, PUBLISHED_LANGUAGE
+ProviderIntegration_to_GDS <.. [ProviderIntegration] : use via ANTICORRUPTION_LAYER
+
+interface "Airline APIs" as ProviderIntegration_to_Airlines
+[Airlines] --> ProviderIntegration_to_Airlines : OPEN_HOST_SERVICE, PUBLISHED_LANGUAGE
+ProviderIntegration_to_Airlines <.. [ProviderIntegration] : use via ANTICORRUPTION_LAYER
+
+interface "Customer-Supplier (REST)" as ItinerarySearch_to_ProviderIntegration
+[ProviderIntegration] --> ItinerarySearch_to_ProviderIntegration : Supplier
+ItinerarySearch_to_ProviderIntegration <.. [ItinerarySearch] : Customer 
+
+interface "Customer-Supplier (REST)" as DynamicPricing_to_ItinerarySearch
+[ItinerarySearch] --> DynamicPricing_to_ItinerarySearch : Supplier
+DynamicPricing_to_ItinerarySearch <.. [DynamicPricing] : Customer 
+
+interface "Customer-Supplier (REST)" as Booking_to_DynamicPricing
+[DynamicPricing] --> Booking_to_DynamicPricing : Supplier
+Booking_to_DynamicPricing <.. [Booking] : Customer 
+
+interface "Customer-Supplier (REST)" as Booking_to_ItinerarySearch
+[ItinerarySearch] --> Booking_to_ItinerarySearch : Supplier
+Booking_to_ItinerarySearch <.. [Booking] : Customer 
+
+interface "Customer-Supplier (REST)" as Booking_to_Hotels
+[Hotels] --> Booking_to_Hotels : Supplier
+Booking_to_Hotels <.. [Booking] : Customer 
+
+interface "Customer-Supplier (REST)" as Booking_to_VehicleRental
+[VehicleRental] --> Booking_to_VehicleRental : Supplier
+Booking_to_VehicleRental <.. [Booking] : Customer 
+
+interface "Customer-Supplier (REST)" as Booking_to_Insurance
+[Insurance] --> Booking_to_Insurance : Supplier
+Booking_to_Insurance <.. [Booking] : Customer 
+
+interface "Customer-Supplier (REST)" as Booking_to_Payments
+[Payments] --> Booking_to_Payments : Supplier
+Booking_to_Payments <.. [Booking] : Customer 
+
+interface "PayU REST API" as Payments_to_PayU
+[PayU] --> Payments_to_PayU : OPEN_HOST_SERVICE, PUBLISHED_LANGUAGE
+Payments_to_PayU <.. [Payments] : use via ANTICORRUPTION_LAYER
+
+interface "Insurance provider APIs" as Insurance_to_InsuranceProviders
+[InsuranceProviders] --> Insurance_to_InsuranceProviders : OPEN_HOST_SERVICE, PUBLISHED_LANGUAGE
+Insurance_to_InsuranceProviders <.. [Insurance] : use via ANTICORRUPTION_LAYER
+
+interface "Customer-Supplier (REST)" as PostSales_to_Booking
+[Booking] --> PostSales_to_Booking : Supplier
+PostSales_to_Booking <.. [PostSales] : Customer 
+
+interface "OAuth2 / JWT" as Booking_to_Identity
+[Identity] --> Booking_to_Identity : OPEN_HOST_SERVICE, PUBLISHED_LANGUAGE
+Booking_to_Identity <.. [Booking] : use as CONFORMIST
+
+interface "OAuth2 / JWT" as ItinerarySearch_to_Identity
+[Identity] --> ItinerarySearch_to_Identity : OPEN_HOST_SERVICE, PUBLISHED_LANGUAGE
+ItinerarySearch_to_Identity <.. [ItinerarySearch] : use as CONFORMIST
+
+interface "OAuth2 / JWT" as PostSales_to_Identity
+[Identity] --> PostSales_to_Identity : OPEN_HOST_SERVICE, PUBLISHED_LANGUAGE
+PostSales_to_Identity <.. [PostSales] : use as CONFORMIST
+
+
+
+@enduml
